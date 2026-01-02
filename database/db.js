@@ -21,9 +21,10 @@ mongoose.connection.on("error",()=>{
 })
 mongoose.connection.on("disconnected",()=>{
     console.log("mongoose DISCONNECTED")
-})
+     handleDisconnect()
+});
 
-
+process.on('SIGTERM',this.handleAPPTermination.bind(this))
 }
 
 async connect(){
@@ -72,8 +73,34 @@ async handleDisconnect(){
    }
 
 }
+async handleAPPTermination(){
+try {
+    await mongoose.connection.close()
+    console.log("mongooseDB connectin closed through app termination")
+} catch (error) {
+    console.error("error during database disconnection",error)
+    process.exit(1)
+    
+}
+getConnectionStaus()
+{
+    return{
+        isconnected:this.isconnected,
+        readystate:mongoose.connection.readyState,
+        host:mongoose.connection.host,
+        name:mongoose.connection.name,
+
+    }
+}
+
 
 }
 
 
+}
 
+//create a singleton instance
+const dbconnection=new mongooseDB()
+
+export default dbconnection.connect.blind(dbconnection);
+export const getDBstaus=dbconnection.getConnectionStaus.blind(dbconnection)
